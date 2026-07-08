@@ -1,0 +1,61 @@
+<section class="export-card">
+  <h2>eBay Draft CSV Export</h2>
+
+  <p>
+    Generate a draft CSV from current Sigil inventory. Upload the CSV to eBay Seller Hub drafts.
+  </p>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="isBusy()"
+      (click)="createExport()"
+    >
+      {{ isBusy() ? 'Generating...' : 'Generate New eBay CSV' }}
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="isBusy()"
+      (click)="loadLatest()"
+    >
+      Load Latest Export
+    </button>
+  </div>
+
+  <p class="error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </p>
+</section>
+
+<section class="result-card" *ngIf="exportResult() as result">
+  <h3>Export Ready</h3>
+
+  <dl>
+    <div>
+      <dt>Items exported</dt>
+      <dd>{{ result.item_count_exported }}</dd>
+    </div>
+
+    <div>
+      <dt>S3 path</dt>
+      <dd>{{ result.s3_uri }}</dd>
+    </div>
+  </dl>
+
+  <a
+    class="download-link"
+    *ngIf="result.download_url"
+    [href]="result.download_url"
+    target="_blank"
+    rel="noopener"
+  >
+    Download eBay CSV
+  </a>
+
+  <p *ngIf="!result.download_url">
+    Export created, but no download URL was returned.
+  </p>
+</section>

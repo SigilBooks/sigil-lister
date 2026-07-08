@@ -1,1 +1,52 @@
-<p>upload-books works!</p>
+<section class="upload-card">
+  <div class="upload-heading">
+    <h2>Upload Book Folders</h2>
+    <p>
+      Select one or more folders of book photos. The app uploads them to S3,
+      creates READY.json, and starts the processor.
+    </p>
+  </div>
+
+  <label class="folder-picker">
+    <span>Select book folders</span>
+
+    <input
+      type="file"
+      webkitdirectory
+      multiple
+      (change)="onFolderSelected($event)"
+    />
+  </label>
+
+  <button
+    type="button"
+    class="primary-button"
+    [disabled]="isBusy() || !jobs().length"
+    (click)="uploadAll()"
+  >
+    {{ isBusy() ? 'Uploading...' : 'Upload & Trigger Processor' }}
+  </button>
+
+  <p class="error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </p>
+</section>
+
+<section class="jobs-card" *ngIf="jobs().length">
+  <h3>Selected Batches</h3>
+
+  <article class="job-row" *ngFor="let job of jobs()">
+    <div>
+      <strong>{{ job.batchName }}</strong>
+      <span>{{ job.files.length }} files</span>
+    </div>
+
+    <div class="status">
+      {{ job.status }}
+    </div>
+
+    <p *ngIf="job.message">
+      {{ job.message }}
+    </p>
+  </article>
+</section>

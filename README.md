@@ -1,59 +1,204 @@
-# SigilUploadConsole
+# Sigil Books Upload Console
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.6.
+A lightweight Angular administration tool for the Sigil Books inventory pipeline.
 
-## Development server
+The console uploads book photo folders, triggers AWS processing, imports AI-generated metadata into inventory, and exports eBay draft CSV files.
 
-To start a local development server, run:
+This project is the first working operational console and is intended to migrate into the larger Sigil Books Nx workspace.
+
+---
+
+## Architecture
+
+```text
+Angular Upload Console
+        |
+        v
+AWS API Gateway
+        |
+        v
+SigilUploadApi Lambda
+        |
+        +-- Create S3 presigned upload URLs
+        +-- Create READY.json triggers
+        +-- Check processing status
+        +-- Trigger eBay CSV exports
+
+Browser Upload
+        |
+        v
+sigil-temp-product-photos
+        |
+        v
+PhotoNamingProcess Lambda
+        |
+        v
+sigil-product-photos/processed/books
+        |
+        v
+SigilManifestImporter Lambda
+        |
+        v
+DynamoDB SigilInventory
+        |
+        v
+SigilEbayCsvExporter Lambda
+        |
+        v
+exports/ebay/*.csv
+```
+
+## Frontend
+
+- Angular standalone components
+- Angular signals
+- HttpClient
+- Future target: Nx monorepo application
+
+## Pages
+
+### /upload
+
+Uploads book folders.
+
+Flow:
+
+1. Select folder.
+2. Request S3 upload URLs.
+3. Browser uploads images.
+4. Create READY.json.
+5. AWS processor/importer runs.
+
+### /export
+
+Creates and downloads eBay Seller Hub draft CSV files.
+
+Current behavior:
+- Exports all inventory.
+
+Future:
+- Export batches.
+- Track eBay/Whatnot listing states.
+
+## Environment
+
+src/environments/environment.ts
+
+```typescript
+export const environment = {
+  production: false,
+  sigilApiUrl: 'https://eh7prasy90.execute-api.us-east-1.amazonaws.com'
+};
+```
+
+# Backend
+
+## SigilUploadApi
+
+Runtime: python3.13
+
+Handler:
+
+sigil_upload_api.lambda_handler
+
+## Endpoints
+
+POST /upload/presign
+
+POST /books/{batchName}/ready
+
+GET /jobs/{batchName}/status
+
+POST /exports/ebay
+
+GET /exports/ebay/latest
+
+# AWS Resources
+
+Upload bucket:
+
+sigil-temp-product-photos
+
+Upload prefix:
+
+incoming/book-batches/
+
+Processed bucket:
+
+sigil-product-photos
+
+Processed prefix:
+
+processed/books/
+
+Export prefix:
+
+exports/ebay/
+
+DynamoDB:
+
+SigilInventory
+
+# CloudShell Commands
+
+Check processed books:
+
+```bash
+aws s3 ls s3://sigil-product-photos/processed/books/
+```
+
+Check processor logs:
+
+```bash
+aws logs tail /aws/lambda/PhotoNamingProcess --since 15m
+```
+
+Check importer logs:
+
+```bash
+aws logs tail /aws/lambda/SigilManifestImporter --since 15m
+```
+
+Check API logs:
+
+```bash
+aws logs tail /aws/lambda/SigilUploadApi --since 15m
+```
+
+Check exporter logs:
+
+```bash
+aws logs tail /aws/lambda/SigilEbayCsvExporter --since 15m
+```
+
+Manual export:
+
+```bash
+aws lambda invoke \
+  --function-name SigilEbayCsvExporter \
+  --payload '{}' \
+  ebay-export-result.json
+```
+
+# Development
+
+Install:
+
+```bash
+npm install
+```
+
+Run:
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+# Current Workflow
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+1. Photograph book.
+2. Upload folder.
+3. Wait for processing.
+4. Generate CSV.
+5. Download CSV.
+6. Upload CSV into eBay Seller Hub drafts.
