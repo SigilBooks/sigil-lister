@@ -1,44 +1,59 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Dependencies
+node_modules/
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-/environments
+# Angular
+.angular/
+dist/
+coverage/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# Build
+build/
+tmp/
+out-tsc/
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Visual Studio Code
+# IDE
 .vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
-.history/*
+.idea/
 
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
+# OS
 .DS_Store
 Thumbs.db
+
+# Environment secrets
+.env
+.env.*
+*.local
+
+# AWS
+.aws/
+aws/
+credentials
+config
+
+# Lambda build artifacts
+*.zip
+
+# Python artifacts
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Temporary exports/uploads
+*.csv
+exports/
+uploads/
+
+# Keys
+*.pem
+*.key
+*.crt
+*.p12
+
