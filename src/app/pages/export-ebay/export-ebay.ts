@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { EbayExport } from '../../models/ebay-export';
+import { EbayExport, MarkEbayExportedResult } from '../../models/ebay-export';
 import { SigilApi } from '../../services/sigil-api';
 
 @Component({
@@ -18,11 +18,13 @@ export class ExportEbay {
   readonly isBusy = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly exportResult = signal<EbayExport | null>(null);
+  readonly markResult = signal<MarkEbayExportedResult | null>(null);
 
   createExport(): void {
     this.isBusy.set(true);
     this.errorMessage.set(null);
     this.exportResult.set(null);
+    this.markResult.set(null);
 
     this.sigilApi.createEbayExport().subscribe({
       next: (result) => {
@@ -40,6 +42,7 @@ export class ExportEbay {
   loadLatest(): void {
     this.isBusy.set(true);
     this.errorMessage.set(null);
+    this.markResult.set(null);
 
     this.sigilApi.getLatestEbayExport().subscribe({
       next: (result) => {
@@ -49,6 +52,34 @@ export class ExportEbay {
       error: (error) => {
         console.error(error);
         this.errorMessage.set('No export found yet.');
+        this.isBusy.set(false);
+      },
+    });
+  }
+
+  markExported(): void {
+    const result = this.exportResult();
+
+    if (!result) {
+      return;
+    }
+
+    if (!result.inventory_ids?.length) {
+      this.errorMessage.set('This export does not include inventory IDs, so it cannot be marked exported.');
+      return;
+    }
+
+    this.isBusy.set(true);
+    this.errorMessage.set(null);
+
+    this.sigilApi.markEbayExported(result).subscribe({
+      next: (markResult) => {
+        this.markResult.set(markResult);
+        this.isBusy.set(false);
+      },
+      error: (error) => {
+        console.error(error);
+        this.errorMessage.set('Could not mark export as eBay exported.');
         this.isBusy.set(false);
       },
     });

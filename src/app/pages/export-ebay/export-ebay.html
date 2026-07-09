@@ -2,7 +2,8 @@
   <h2>eBay Draft CSV Export</h2>
 
   <p>
-    Generate a draft CSV from current Sigil inventory. Upload the CSV to eBay Seller Hub drafts.
+    Generate a draft CSV from current unexported Sigil inventory.
+    Upload the CSV to eBay Seller Hub drafts, then mark it exported here.
   </p>
 
   <div class="actions">
@@ -12,7 +13,7 @@
       [disabled]="isBusy()"
       (click)="createExport()"
     >
-      {{ isBusy() ? 'Generating...' : 'Generate New eBay CSV' }}
+      {{ isBusy() ? 'Working...' : 'Generate New eBay CSV' }}
     </button>
 
     <button
@@ -39,23 +40,52 @@
       <dd>{{ result.item_count_exported }}</dd>
     </div>
 
+    <div *ngIf="result.export_batch_id">
+      <dt>Batch</dt>
+      <dd>{{ result.export_batch_id }}</dd>
+    </div>
+
     <div>
       <dt>S3 path</dt>
       <dd>{{ result.s3_uri }}</dd>
     </div>
   </dl>
 
-  <a
-    class="download-link"
-    *ngIf="result.download_url"
-    [href]="result.download_url"
-    target="_blank"
-    rel="noopener"
-  >
-    Download eBay CSV
-  </a>
+  <div class="actions">
+    <a
+      class="download-link"
+      *ngIf="result.download_url"
+      [href]="result.download_url"
+      target="_blank"
+      rel="noopener"
+    >
+      Download eBay CSV
+    </a>
 
-  <p *ngIf="!result.download_url">
-    Export created, but no download URL was returned.
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="isBusy() || !result.inventory_ids?.length"
+      (click)="markExported()"
+    >
+      Mark eBay CSV Exported
+    </button>
+  </div>
+
+  <p class="warning">
+    Only click “Mark eBay CSV Exported” after you have downloaded/uploaded this CSV to eBay drafts.
+    Marked items will be skipped by future eBay exports.
+  </p>
+</section>
+
+<section class="result-card success" *ngIf="markResult() as result">
+  <h3>Marked Exported</h3>
+
+  <p>
+    Updated {{ result.updated_count }} item(s).
+  </p>
+
+  <p *ngIf="result.failed_count">
+    Failed: {{ result.failed_count }}
   </p>
 </section>

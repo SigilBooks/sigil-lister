@@ -22,7 +22,8 @@ export class UploadBooks {
 
   onFolderSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
+    const files = Array.from(input.files ?? [])
+      .filter((file) => this.isUploadableFile(file));
 
     if (!files.length) {
       return;
@@ -135,5 +136,15 @@ export class UploadBooks {
 
   private safeFileName(fileName: string): string {
     return fileName.replace(/[^\w.\-]+/g, '_');
+  }
+
+  private isUploadableFile(file: File): boolean {
+    const name = file.name.toLowerCase();
+
+    return (
+      name !== '.ds_store' &&
+      name !== 'thumbs.db' &&
+      !name.startsWith('._')
+    );
   }
 }

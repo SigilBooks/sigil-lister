@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { environment } from '../../environments/environment';
-import { EbayExport } from '../models/ebay-export';
+import { EbayExport, MarkEbayExportedResult } from '../models/ebay-export';
 
 export interface PresignUploadRequest {
   batchName: string;
@@ -67,6 +67,17 @@ export class SigilApi {
   getLatestEbayExport() {
     return this.http.get<EbayExport>(
       `${this.apiUrl}/exports/ebay/latest`,
+    );
+  }
+
+  markEbayExported(exportResult: EbayExport) {
+    return this.http.post<MarkEbayExportedResult>(
+      `${this.apiUrl}/exports/ebay/mark-exported`,
+      {
+        inventory_ids: exportResult.inventory_ids ?? [],
+        export_batch_id: exportResult.export_batch_id ?? '',
+        key: exportResult.key,
+      },
     );
   }
 }
